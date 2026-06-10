@@ -5,13 +5,15 @@
 } @else if (board) {
   <div class="kb-toolbar">
     <h2>{{ board.name }}</h2>
-    <div class="kb-toolbar__actions">
-      <div class="kb-addcol">
-        <input [(ngModel)]="newColumnName" placeholder="Tên cột mới…" (keyup.enter)="addColumn()" />
-        <button (click)="addColumn()">+ Cột</button>
+    @if (isManager()) {
+      <div class="kb-toolbar__actions">
+        <div class="kb-addcol">
+          <input [(ngModel)]="newColumnName" placeholder="Tên cột mới…" (keyup.enter)="addColumn()" />
+          <button (click)="addColumn()">+ Cột</button>
+        </div>
+        <button class="kb-manage" (click)="showManager = true">Danh mục &amp; Nhãn</button>
       </div>
-      <button class="kb-manage" (click)="showManager = true">Danh mục &amp; Nhãn</button>
-    </div>
+    }
   </div>
 
   <div class="kb-filters">
@@ -38,16 +40,20 @@
     @for (col of board.columns; track trackCol($index, col)) {
       <div class="kb-col">
         <div class="kb-col__head">
-          @if (editingColumnId === col.id) {
+          @if (isManager() && editingColumnId === col.id) {
             <input class="kb-col__rename" [(ngModel)]="editingColumnName"
                    (keyup.enter)="saveRenameColumn(col)" (blur)="saveRenameColumn(col)" autofocus />
-          } @else {
+          } @else if (isManager()) {
             <span class="kb-col__name" (dblclick)="startRenameColumn(col)" title="Nhấp đúp để đổi tên">
               {{ col.name }}
             </span>
+          } @else {
+            <span class="kb-col__name">{{ col.name }}</span>
           }
           <span class="kb-col__count">{{ visibleTasks(col).length }}</span>
-          <button class="kb-col__del" (click)="deleteColumn(col)" title="Xoá cột">×</button>
+          @if (isManager()) {
+            <button class="kb-col__del" (click)="deleteColumn(col)" title="Xoá cột">×</button>
+          }
         </div>
 
         <div class="kb-list" cdkDropList [id]="'dl' + col.id" [cdkDropListData]="visibleTasks(col)"
