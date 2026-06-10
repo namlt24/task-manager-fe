@@ -1,0 +1,38 @@
+<div class="inv-page">
+  <div class="inv-card">
+    <div class="inv-brand">Task Manager</div>
+
+    @if (loading()) {
+      <div class="inv-state">Đang tải lời mời…</div>
+    } @else if (error()) {
+      <div class="inv-icon err">!</div>
+      <h2>Lời mời không khả dụng</h2>
+      <p class="inv-reason">{{ error() }}</p>
+      <button class="inv-btn ghost" (click)="goHome()">Về trang chủ</button>
+    } @else if (preview()) {
+      <div class="inv-icon">✉</div>
+      <h2>Lời mời tham gia workspace</h2>
+
+      @if (preview()!.workspaceName) {
+        <p class="inv-ws">
+          Bạn được mời tham gia <b>{{ preview()!.workspaceName }}</b>
+          @if (preview()!.role) { với vai trò <b>{{ roleLabel[preview()!.role!] }}</b> }
+          @if (preview()!.inviterName) { <br/><span class="inv-by">Người mời: {{ preview()!.inviterName }}</span> }
+        </p>
+      }
+
+      @if (preview()!.alreadyMember) {
+        <p class="inv-reason ok">Bạn đã là thành viên của workspace này.</p>
+        <button class="inv-btn" (click)="goHome()">Vào ứng dụng</button>
+      } @else if (preview()!.valid) {
+        <button class="inv-btn" (click)="accept()" [disabled]="accepting()">
+          {{ accepting() ? 'Đang tham gia…' : 'Chấp nhận & tham gia' }}
+        </button>
+        <button class="inv-btn ghost" (click)="goHome()">Để sau</button>
+      } @else {
+        <p class="inv-reason err">{{ preview()!.reason }}</p>
+        <button class="inv-btn ghost" (click)="goHome()">Về trang chủ</button>
+      }
+    }
+  </div>
+</div>

@@ -1,0 +1,26 @@
+:host { display: block; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+.act-head {
+  margin-bottom: 18px;
+  h2 { margin: 0; font-size: 21px; color: #263238; }
+  p { margin: 4px 0 0; font-size: 13.5px; color: #78909c; }
+}
+.act-live { color: #2e7d32; font-weight: 600; margin-left: 8px; font-size: 12.5px; }
+.act-state { padding: 40px; text-align: center; color: #90a4ae; &.err { color: #c62828; } }
+
+.act-feed {
+  background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); padding: 8px 18px;
+}
+.act-row {
+  display: flex; align-items: flex-start; gap: 12px; padding: 12px 4px; border-bottom: 1px solid #f3f5f6;
+  &:last-child { border-bottom: none; }
+  &.fresh { animation: flash 1.2s ease-out; }
+}
+@keyframes flash { from { background: #e0f2f1; } to { background: transparent; } }
+.act-icon {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; background: #f1f5f6;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.act-body { flex: 1; min-width: 0; }
+.act-msg { font-size: 14px; color: #263238; line-height: 1.4; word-break: break-word; }
+.act-time { font-size: 12px; color: #b0bec5; margin-top: 2px; }

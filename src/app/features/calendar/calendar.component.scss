@@ -1,0 +1,37 @@
+:host { display: block; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+.cal { position: relative; }
+.cal-toolbar {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+  h2 { margin: 0; font-size: 20px; color: #263238; text-transform: capitalize; }
+}
+.cal-nav { display: flex; gap: 6px;
+  button { width: 36px; height: 36px; border: 1px solid #cfd8dc; background: #fff; border-radius: 8px;
+    font-size: 18px; color: #455a64; cursor: pointer; &:hover { background: #f5f7f8; } }
+  .cal-today { width: auto; padding: 0 14px; font-size: 13px; font-weight: 600; }
+}
+
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px;
+  background: #e0e4e7; border: 1px solid #e0e4e7; border-radius: 12px; overflow: hidden;
+}
+.cal-wd { background: #f5f7f8; padding: 9px 0; text-align: center; font-size: 12px; font-weight: 700; color: #607d8b; }
+
+.cal-cell {
+  background: #fff; min-height: 104px; padding: 6px; display: flex; flex-direction: column; gap: 4px;
+  &.out { background: #fafbfc; .cal-cell__num { color: #c4ccd1; } }
+  &.today { background: #e0f2f1;
+    .cal-cell__num { background: #26a69a; color: #fff; border-radius: 50%; width: 24px; height: 24px;
+                     display: flex; align-items: center; justify-content: center; } }
+  &__num { font-size: 12.5px; font-weight: 600; color: #455a64; align-self: flex-start; }
+  &__items { display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+}
+.cal-item {
+  display: flex; align-items: center; gap: 4px; padding: 2px 5px; border-radius: 4px;
+  background: #f4f6f7; border-left: 3px solid #90a4ae; font-size: 11px; overflow: hidden;
+  &.done { opacity: 0.55; .cal-item__title { text-decoration: line-through; } }
+  &__time { color: #90a4ae; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  &__title { color: #37474f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.cal-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, 0.6); color: #607d8b; font-size: 14px; }

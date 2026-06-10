@@ -1,0 +1,100 @@
+<div class="auth-page">
+  <div class="auth-brand">
+    <span class="auth-brand__mark">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+           stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/></svg>
+    </span>
+    Task Manager
+  </div>
+
+  <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="auth-card__icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+        <polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+      </svg>
+    </div>
+
+    <h1>Đăng nhập bằng email</h1>
+    <p class="auth-subtitle">Quản lý công việc cá nhân — sắp xếp ý tưởng, ghi chú và mọi việc của bạn gọn gàng ở một nơi.</p>
+
+    @if (successMessage()) {
+      <div class="auth-alert is-success">{{ successMessage() }}</div>
+    }
+    @if (noticeMessage()) {
+      <div class="auth-alert is-warn">{{ noticeMessage() }}</div>
+    }
+    @if (errorMessage()) {
+      <div class="auth-alert is-error">{{ errorMessage() }}</div>
+    }
+
+    <div class="auth-field">
+      <span class="auth-field__icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+        </svg>
+      </span>
+      <input type="email" formControlName="email" placeholder="Email" autocomplete="email" />
+    </div>
+    @if (form.controls.email.touched && form.controls.email.invalid) {
+      <small class="auth-field-error">Email không hợp lệ</small>
+    }
+
+    <div class="auth-field">
+      <span class="auth-field__icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+      </span>
+      <input [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+             placeholder="Mật khẩu" autocomplete="current-password" class="has-trailing" />
+      <button type="button" class="auth-field__toggle" (click)="togglePassword()"
+              [attr.aria-label]="showPassword() ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'">
+        @if (showPassword()) {
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 10 8 10 8a13.2 13.2 0 0 1-1.67 2.68"/>
+            <path d="M6.1 6.1A13.3 13.3 0 0 0 2 12s3 8 10 8a9.1 9.1 0 0 0 5.9-2.1"/>
+            <path d="M14.12 14.12A3 3 0 1 1 9.88 9.88"/><line x1="2" y1="2" x2="22" y2="22"/>
+          </svg>
+        } @else {
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3-8 10-8 10 8 10 8-3 8-10 8-10-8-10-8Z"/><circle cx="12" cy="12" r="3"/>
+          </svg>
+        }
+      </button>
+    </div>
+    @if (form.controls.password.touched && form.controls.password.invalid) {
+      <small class="auth-field-error">Mật khẩu tối thiểu 8 ký tự</small>
+    }
+
+    <p class="auth-forgot"><a routerLink="/forgot-password">Quên mật khẩu?</a></p>
+
+    <button type="submit" class="auth-submit" [disabled]="loading()">
+      {{ loading() ? 'Đang xử lý...' : 'Đăng nhập' }}
+    </button>
+
+    <p class="auth-divider">Hoặc <a routerLink="/register" [queryParams]="{ returnUrl: returnUrlParam }" queryParamsHandling="merge">đăng ký</a></p>
+
+    <div class="auth-socials">
+      <button type="button" class="auth-social" aria-label="Google">
+        <svg width="19" height="19" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z"/>
+          <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84Z"/>
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38Z"/>
+        </svg>
+      </button>
+      <button type="button" class="auth-social" aria-label="Facebook">
+        <svg width="19" height="19" viewBox="0 0 24 24"><path fill="#1877F2" d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.41c0-3 1.79-4.66 4.53-4.66 1.31 0 2.68.23 2.68.23v2.95h-1.51c-1.49 0-1.95.92-1.95 1.87V12h3.32l-.53 3.47h-2.79v8.38A12 12 0 0 0 24 12Z"/></svg>
+      </button>
+      <button type="button" class="auth-social" aria-label="Apple">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#000" d="M17.05 12.54c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.02-3.76-2.05-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.9-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.23 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.39.81 1.4-.02 2.29-1.27 3.14-2.53.99-1.45 1.4-2.86 1.42-2.93-.03-.01-2.72-1.04-2.75-4.13l.27.21ZM14.5 4.84c.71-.86 1.19-2.06 1.06-3.25-1.02.04-2.26.68-3 1.54-.66.76-1.24 1.98-1.08 3.15 1.14.09 2.31-.58 3.02-1.44Z"/></svg>
+      </button>
+    </div>
+  </form>
+</div>

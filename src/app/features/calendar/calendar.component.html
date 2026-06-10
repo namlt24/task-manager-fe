@@ -1,0 +1,34 @@
+<div class="cal">
+  <div class="cal-toolbar">
+    <h2>{{ monthLabel }}</h2>
+    <div class="cal-nav">
+      <button (click)="prevMonth()" title="Tháng trước">‹</button>
+      <button class="cal-today" (click)="today()">Hôm nay</button>
+      <button (click)="nextMonth()" title="Tháng sau">›</button>
+    </div>
+  </div>
+
+  <div class="cal-grid">
+    @for (wd of weekDays; track wd) { <div class="cal-wd">{{ wd }}</div> }
+
+    @for (week of weeks; track $index) {
+      @for (cell of week; track cell.date.getTime()) {
+        <div class="cal-cell" [class.out]="!cell.inMonth" [class.today]="cell.isToday">
+          <div class="cal-cell__num">{{ cell.date.getDate() }}</div>
+          <div class="cal-cell__items">
+            @for (it of cell.items; track it.taskId) {
+              <div class="cal-item" [class.done]="it.completed"
+                   [style.border-left-color]="it.categoryColor || priorityColor[it.priority]"
+                   [title]="it.title">
+                <span class="cal-item__time">{{ timeOf(it.dueDate) }}</span>
+                <span class="cal-item__title">{{ it.title }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  @if (loading) { <div class="cal-loading">Đang tải…</div> }
+</div>

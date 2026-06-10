@@ -1,0 +1,76 @@
+:host { display: block; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+.db { display: flex; flex-direction: column; gap: 18px; }
+.db-state { padding: 40px; text-align: center; color: #90a4ae; }
+
+.db-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  h2 { margin: 0; font-size: 21px; color: #263238; }
+  p { margin: 4px 0 0; font-size: 13.5px; color: #78909c; }
+}
+.db-export {
+  padding: 10px 18px; border: none; border-radius: 9px; background: #26a69a; color: #fff;
+  font-size: 14px; font-weight: 600; cursor: pointer; &:hover { background: #1f8e83; }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+}
+
+.db-panel { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); padding: 18px;
+  h4 { margin: 0 0 14px; font-size: 14.5px; color: #37474f; } }
+.db-empty { color: #b0bec5; font-size: 13px; padding: 8px 0; }
+
+/* stat cards */
+.db-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 900px) { .db-cards { grid-template-columns: repeat(2, 1fr); } }
+.db-card {
+  background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+  padding: 18px; display: flex; align-items: center; gap: 14px;
+  &__icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center;
+            justify-content: center; font-size: 24px; flex-shrink: 0; }
+  &__num { font-size: 26px; font-weight: 700; color: #263238; line-height: 1; }
+  &__lbl { font-size: 12.5px; color: #78909c; margin-top: 4px; }
+}
+
+/* mini row */
+.db-mini { display: grid; grid-template-columns: 200px 1fr 1.4fr; gap: 16px; align-items: stretch; }
+@media (max-width: 900px) { .db-mini { grid-template-columns: 1fr; } }
+.db-ring { display: flex; align-items: center; justify-content: center; }
+.db-ring__track { fill: none; stroke: #eceff1; stroke-width: 12; }
+.db-ring__bar { fill: none; stroke: #26a69a; stroke-width: 12; stroke-linecap: round;
+                transition: stroke-dashoffset 0.6s ease; }
+.db-ring__pct { font-size: 22px; font-weight: 700; fill: #263238; }
+.db-ring__sub { font-size: 10px; fill: #90a4ae; }
+
+.db-stat2 { display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  &__row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #546e7a;
+           b { color: #263238; font-size: 16px; } }
+}
+
+.db-prio__row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px;
+  &:last-child { margin-bottom: 0; } }
+.db-prio__name { width: 84px; font-size: 12.5px; color: #607d8b; }
+.db-prio__track { flex: 1; height: 9px; background: #eceff1; border-radius: 5px; overflow: hidden; }
+.db-prio__bar { height: 100%; border-radius: 5px; transition: width 0.5s; }
+.db-prio__val { width: 24px; text-align: right; font-size: 13px; font-weight: 700; color: #455a64; }
+
+/* chart */
+.db-chart__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
+  h4 { margin: 0; } }
+.db-legend { display: flex; gap: 14px; font-size: 12px; color: #607d8b;
+  span { display: inline-flex; align-items: center; gap: 5px; }
+  i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; } }
+.db-svg { width: 100%; height: auto; }
+.db-grid { stroke: #eceff1; stroke-width: 1; }
+.db-axis { font-size: 10px; fill: #b0bec5; }
+.db-line { fill: none; stroke-width: 2.5; }
+.db-line.created { stroke: #26a69a; }
+.db-line.completed { stroke: #ef5350; }
+
+/* category */
+.db-cat__row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px;
+  &:last-child { margin-bottom: 0; } }
+.db-cat__dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+.db-cat__name { width: 130px; font-size: 13px; color: #455a64; white-space: nowrap; overflow: hidden;
+                text-overflow: ellipsis; }
+.db-cat__track { flex: 1; height: 9px; background: #eceff1; border-radius: 5px; overflow: hidden; }
+.db-cat__bar { height: 100%; border-radius: 5px; transition: width 0.5s; }
+.db-cat__val { width: 24px; text-align: right; font-size: 13px; font-weight: 700; color: #455a64; }

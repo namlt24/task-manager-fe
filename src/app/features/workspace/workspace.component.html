@@ -1,0 +1,76 @@
+<div class="wsp">
+  <div class="wsp-head">
+    <div>
+      <h2>{{ current()?.name ?? 'Workspace' }}</h2>
+      <p>Quản lý thành viên &amp; vai trò trong workspace</p>
+    </div>
+    <span class="wsp-myrole">Vai trò của bạn: <b>{{ current()?.role }}</b></span>
+  </div>
+
+  @if (isManager()) {
+    <div class="wsp-panel">
+      <div class="wsp-panel__head"><h4>Mời thành viên</h4></div>
+      <form class="wsp-invite" (ngSubmit)="sendInvite()">
+        <input class="wsp-input" type="email" name="inviteEmail" [(ngModel)]="inviteEmail"
+               placeholder="email@công-ty.com" required autocomplete="off"/>
+        <select class="wsp-rolesel" name="inviteRole" [(ngModel)]="inviteRole">
+          @for (r of assignableRoles; track r) { <option [value]="r">{{ roleLabel[r] }}</option> }
+        </select>
+        <button class="wsp-invite-btn" type="submit" [disabled]="inviting || !inviteEmail.trim()">
+          {{ inviting ? 'Đang gửi…' : 'Gửi lời mời' }}
+        </button>
+      </form>
+      @if (inviteError) { <div class="wsp-msg err">{{ inviteError }}</div> }
+      @if (inviteSuccess) { <div class="wsp-msg ok">{{ inviteSuccess }}</div> }
+
+      @if (invitations.length) {
+        <div class="wsp-pending">
+          <div class="wsp-pending__title">Lời mời đang chờ ({{ invitations.length }})</div>
+          @for (inv of invitations; track inv.id) {
+            <div class="wsp-row">
+              <div class="wsp-avatar pending">✉</div>
+              <div class="wsp-info">
+                <div class="wsp-name">{{ inv.email }}</div>
+                <div class="wsp-email">Vai trò: {{ roleLabel[inv.role] }} · đang chờ chấp nhận</div>
+              </div>
+              <button class="wsp-remove" (click)="revokeInvite(inv)" title="Thu hồi lời mời">×</button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (loading) {
+    <div class="wsp-state">Đang tải…</div>
+  } @else if (error) {
+    <div class="wsp-state err">{{ error }}</div>
+  } @else {
+    <div class="wsp-panel">
+      <div class="wsp-panel__head">
+        <h4>Thành viên ({{ members.length }})</h4>
+      </div>
+
+      <div class="wsp-list">
+        @for (m of members; track m.userId) {
+          <div class="wsp-row">
+            <div class="wsp-avatar">{{ initial(m) }}</div>
+            <div class="wsp-info">
+              <div class="wsp-name">{{ m.fullName || m.email }} @if (isMe(m)) { <span class="wsp-you">bạn</span> }</div>
+              <div class="wsp-email">{{ m.email }}</div>
+            </div>
+
+            @if (isOwner() && m.role !== 'OWNER' && !isMe(m)) {
+              <select class="wsp-rolesel" [ngModel]="m.role" (ngModelChange)="changeRole(m, $event)">
+                @for (r of assignableRoles; track r) { <option [value]="r">{{ roleLabel[r] }}</option> }
+              </select>
+              <button class="wsp-remove" (click)="remove(m)" title="Xoá khỏi workspace">×</button>
+            } @else {
+              <span class="wsp-rolebadge" [class.owner]="m.role === 'OWNER'">{{ roleLabel[m.role] }}</span>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

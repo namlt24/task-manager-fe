@@ -1,0 +1,49 @@
+<div class="mt">
+  <div class="mt-head">
+    <div>
+      <h2>Việc của tôi</h2>
+      <p>Công việc được giao cho bạn trong workspace hiện tại</p>
+    </div>
+    <button class="mt-board" (click)="openBoard()">Mở bảng Kanban →</button>
+  </div>
+
+  @if (loading) {
+    <div class="mt-state">Đang tải…</div>
+  } @else if (error) {
+    <div class="mt-state err">{{ error }}</div>
+  } @else if (!tasks.length) {
+    <div class="mt-state">Bạn chưa được giao công việc nào.</div>
+  } @else {
+    <div class="mt-section">
+      <h4>Đang làm ({{ pending.length }})</h4>
+      @for (t of pending; track trackTask($index, t)) {
+        <div class="mt-row">
+          <input type="checkbox" class="mt-check" [checked]="t.completed" (change)="toggleDone(t)" />
+          <span class="mt-pr" [class]="'pr-' + t.priority" [title]="priorityLabel[t.priority]"></span>
+          <span class="mt-title">{{ t.title }}</span>
+          @for (lb of t.labels; track lb.id) {
+            <span class="mt-chip" [style.background]="(lb.color || '#90a4ae') + '22'"
+                  [style.color]="lb.color || '#607d8b'">{{ lb.name }}</span>
+          }
+          @if (t.dueDate) {
+            <span class="mt-due" [class.over]="isOverdue(t)">🗓 {{ dueLabel(t.dueDate) }}</span>
+          }
+        </div>
+      }
+      @if (!pending.length) { <div class="mt-empty">Không có việc đang làm 🎉</div> }
+    </div>
+
+    @if (done.length) {
+      <div class="mt-section">
+        <h4>Đã hoàn thành ({{ done.length }})</h4>
+        @for (t of done; track trackTask($index, t)) {
+          <div class="mt-row done">
+            <input type="checkbox" class="mt-check" [checked]="t.completed" (change)="toggleDone(t)" />
+            <span class="mt-pr" [class]="'pr-' + t.priority"></span>
+            <span class="mt-title">{{ t.title }}</span>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>

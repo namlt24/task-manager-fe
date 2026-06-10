@@ -1,0 +1,40 @@
+<div class="nt">
+  <!-- list pane -->
+  <aside class="nt-list">
+    <button class="nt-new" (click)="newNote()">+ Ghi chú mới</button>
+    @if (loading) {
+      <div class="nt-empty">Đang tải…</div>
+    } @else if (!notes.length) {
+      <div class="nt-empty">Chưa có ghi chú nào</div>
+    } @else {
+      @for (n of notes; track n.id) {
+        <div class="nt-item" [class.active]="selected?.id === n.id" (click)="select(n)">
+          <div class="nt-item__title">{{ n.title }}</div>
+          <div class="nt-item__snippet">{{ snippet(n) }}</div>
+          <button class="nt-item__del" (click)="remove(n, $event)" title="Xoá">×</button>
+        </div>
+      }
+    }
+  </aside>
+
+  <!-- editor pane -->
+  <section class="nt-editor">
+    <div class="nt-editor__head">
+      <input class="nt-title" [(ngModel)]="form.title" placeholder="Tiêu đề ghi chú…" />
+      <div class="nt-actions">
+        <button class="nt-toggle" [class.on]="!showPreview" (click)="showPreview = false">Soạn</button>
+        <button class="nt-toggle" [class.on]="showPreview" (click)="showPreview = true">Xem trước</button>
+        <button class="nt-save" (click)="save()">{{ selected ? 'Lưu' : 'Tạo' }}</button>
+      </div>
+    </div>
+
+    @if (!showPreview) {
+      <textarea class="nt-content" [(ngModel)]="form.content"
+                placeholder="Viết nội dung bằng Markdown… (vd: # Tiêu đề, **đậm**, - danh sách)"></textarea>
+    } @else {
+      <div class="nt-preview markdown" [innerHTML]="rendered"></div>
+    }
+
+    <div class="nt-hint">Hỗ trợ Markdown: # tiêu đề, **đậm**, *nghiêng*, - danh sách, `code`, &gt; trích dẫn, [link](url)</div>
+  </section>
+</div>

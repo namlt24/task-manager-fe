@@ -1,0 +1,30 @@
+<div class="act">
+  <div class="act-head">
+    <div>
+      <h2>Nhật ký hoạt động</h2>
+      <p>Hoạt động gần đây trong workspace {{ current()?.name }}
+        @if (realtimeOn()) { <span class="act-live">● trực tiếp</span> }
+      </p>
+    </div>
+  </div>
+
+  @if (loading) {
+    <div class="act-state">Đang tải…</div>
+  } @else if (error) {
+    <div class="act-state err">{{ error }}</div>
+  } @else if (!items.length) {
+    <div class="act-state">Chưa có hoạt động nào. Hãy thử giao một công việc cho thành viên.</div>
+  } @else {
+    <div class="act-feed">
+      @for (a of items; track trackItem($index, a)) {
+        <div class="act-row" [class.fresh]="a.id < 0">
+          <div class="act-icon">{{ icon(a.type) }}</div>
+          <div class="act-body">
+            <div class="act-msg">{{ a.message }}</div>
+            <div class="act-time">{{ timeAgo(a.createdAt) }}</div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

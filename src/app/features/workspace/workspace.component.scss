@@ -1,0 +1,55 @@
+:host { display: block; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+
+.wsp-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+  h2 { margin: 0; font-size: 21px; color: #263238; }
+  p { margin: 4px 0 0; font-size: 13.5px; color: #78909c; }
+}
+.wsp-myrole { font-size: 13px; color: #607d8b; b { color: #00897b; } }
+.wsp-state { padding: 40px; text-align: center; color: #90a4ae; &.err { color: #c62828; } }
+
+.wsp-panel { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); padding: 18px;
+  &__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    h4 { margin: 0; font-size: 15px; color: #37474f; } }
+}
+.wsp-hint { font-size: 12px; color: #b0bec5; font-style: italic; }
+
+.wsp-panel + .wsp-panel, .wsp-panel + .wsp-state { margin-top: 16px; }
+
+.wsp-invite { display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  .wsp-input { flex: 1; min-width: 220px; padding: 9px 12px; border: 1px solid #cfd8dc; border-radius: 8px;
+    font-size: 14px; color: #37474f; &:focus { outline: none; border-color: #26a69a; } }
+}
+.wsp-invite-btn { padding: 9px 18px; border: none; border-radius: 8px; background: #26a69a; color: #fff;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  &:hover:not(:disabled) { background: #00897b; }
+  &:disabled { opacity: .55; cursor: default; } }
+.wsp-msg { margin-top: 10px; font-size: 13px; padding: 8px 12px; border-radius: 8px;
+  &.err { color: #c62828; background: #ffebee; }
+  &.ok { color: #2e7d32; background: #e8f5e9; } }
+
+.wsp-pending { margin-top: 16px; border-top: 1px solid #f3f5f6; padding-top: 8px; }
+.wsp-pending__title { font-size: 12.5px; font-weight: 700; color: #90a4ae; text-transform: uppercase;
+  letter-spacing: .4px; margin: 4px 0 6px; }
+.wsp-avatar.pending { background: #eceff1; color: #90a4ae; }
+
+.wsp-list { display: flex; flex-direction: column; }
+.wsp-row {
+  display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid #f3f5f6;
+  &:last-child { border-bottom: none; }
+}
+.wsp-avatar {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center;
+  justify-content: center; background: #26a69a; color: #fff; font-weight: 700; font-size: 15px;
+}
+.wsp-info { flex: 1; min-width: 0; }
+.wsp-name { font-size: 14px; font-weight: 600; color: #263238; }
+.wsp-you { font-size: 10px; font-weight: 700; color: #26a69a; background: #e0f2f1; padding: 1px 6px; border-radius: 8px; margin-left: 4px; }
+.wsp-email { font-size: 12.5px; color: #90a4ae; }
+
+.wsp-rolesel { padding: 6px 10px; border: 1px solid #cfd8dc; border-radius: 7px; font-size: 13px; color: #37474f;
+  &:focus { outline: none; border-color: #26a69a; } }
+.wsp-rolebadge { font-size: 12px; font-weight: 700; color: #607d8b; background: #eceff1; padding: 4px 10px; border-radius: 12px;
+  &.owner { color: #00897b; background: #e0f2f1; } }
+.wsp-remove { border: none; background: transparent; color: #cfd8dc; font-size: 20px; line-height: 1; cursor: pointer;
+  &:hover { color: #ef5350; } }

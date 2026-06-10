@@ -1,0 +1,113 @@
+<div class="db">
+  <div class="db-head">
+    <div>
+      <h2>Xin chào, {{ user()?.fullName ?? user()?.email }} 👋</h2>
+      <p>Tổng quan công việc &amp; năng suất của bạn</p>
+    </div>
+    <button class="db-export" [disabled]="exporting" (click)="exportCsv()">
+      {{ exporting ? 'Đang xuất…' : '⬇ Xuất CSV' }}
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="db-state">Đang tải thống kê…</div>
+  } @else if (summary) {
+    <!-- stat cards -->
+    <div class="db-cards">
+      <div class="db-card">
+        <div class="db-card__icon" style="background:#e0f2f1;color:#00897b">📋</div>
+        <div><div class="db-card__num">{{ summary.total }}</div><div class="db-card__lbl">Tổng công việc</div></div>
+      </div>
+      <div class="db-card">
+        <div class="db-card__icon" style="background:#e8f5e9;color:#2e7d32">✅</div>
+        <div><div class="db-card__num">{{ summary.completed }}</div>
+          <div class="db-card__lbl">Hoàn thành · {{ summary.completionRate }}%</div></div>
+      </div>
+      <div class="db-card">
+        <div class="db-card__icon" style="background:#e3f2fd;color:#1565c0">🕒</div>
+        <div><div class="db-card__num">{{ summary.pending }}</div><div class="db-card__lbl">Đang làm</div></div>
+      </div>
+      <div class="db-card">
+        <div class="db-card__icon" style="background:#ffebee;color:#c62828">⚠️</div>
+        <div><div class="db-card__num">{{ summary.overdue }}</div><div class="db-card__lbl">Quá hạn</div></div>
+      </div>
+    </div>
+
+    <!-- second row: completion ring + tracked + by priority -->
+    <div class="db-mini">
+      <div class="db-panel db-ring">
+        <svg viewBox="0 0 120 120" width="120" height="120">
+          <circle cx="60" cy="60" r="50" class="db-ring__track" />
+          <circle cx="60" cy="60" r="50" class="db-ring__bar"
+                  [attr.stroke-dasharray]="314.16"
+                  [attr.stroke-dashoffset]="314.16 * (1 - summary.completionRate / 100)"
+                  transform="rotate(-90 60 60)" />
+          <text x="60" y="58" text-anchor="middle" class="db-ring__pct">{{ summary.completionRate }}%</text>
+          <text x="60" y="76" text-anchor="middle" class="db-ring__sub">hoàn thành</text>
+        </svg>
+      </div>
+      <div class="db-panel db-stat2">
+        <div class="db-stat2__row"><span>⏱ Hôm nay</span><b>{{ fmtHm(summary.trackedTodaySeconds) }}</b></div>
+        <div class="db-stat2__row"><span>📆 7 ngày</span><b>{{ fmtHm(summary.trackedWeekSeconds) }}</b></div>
+        <div class="db-stat2__row"><span>🔥 Chuỗi ngày</span><b>{{ summary.streakDays }} ngày</b></div>
+      </div>
+      <div class="db-panel db-prio">
+        <h4>Theo độ ưu tiên</h4>
+        @for (p of priorities; track p) {
+          <div class="db-prio__row">
+            <span class="db-prio__name">{{ priorityLabel[p] }}</span>
+            <div class="db-prio__track">
+              <div class="db-prio__bar" [style.width.%]="priorityBarWidth(p)"
+                   [style.background]="priorityColor[p]"></div>
+            </div>
+            <span class="db-prio__val">{{ summary.byPriority[p] }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- productivity chart -->
+    <div class="db-panel db-chart">
+      <div class="db-chart__head">
+        <h4>Năng suất 14 ngày</h4>
+        <div class="db-legend">
+          <span><i style="background:#26a69a"></i> Tạo mới</span>
+          <span><i style="background:#ef5350"></i> Hoàn thành</span>
+        </div>
+      </div>
+      <svg [attr.viewBox]="'0 0 ' + W + ' ' + H" class="db-svg" preserveAspectRatio="xMidYMid meet">
+        @for (g of gridY; track g.label) {
+          <line [attr.x1]="34" [attr.x2]="W - 16" [attr.y1]="g.y" [attr.y2]="g.y" class="db-grid" />
+          <text [attr.x]="28" [attr.y]="g.y + 4" text-anchor="end" class="db-axis">{{ g.label }}</text>
+        }
+        @for (d of dayX; track d.x) {
+          <text [attr.x]="d.x" [attr.y]="H - 8" text-anchor="middle" class="db-axis">{{ d.label }}</text>
+        }
+        <polyline [attr.points]="createdLine" class="db-line created" />
+        <polyline [attr.points]="completedLine" class="db-line completed" />
+        @for (p of createdDots; track $index) { <circle [attr.cx]="p.x" [attr.cy]="p.y" r="3" fill="#26a69a" /> }
+        @for (p of completedDots; track $index) { <circle [attr.cx]="p.x" [attr.cy]="p.y" r="3" fill="#ef5350" /> }
+      </svg>
+    </div>
+
+    <!-- by category -->
+    <div class="db-panel db-cat">
+      <h4>Công việc theo danh mục</h4>
+      @if (!summary.byCategory.length) {
+        <div class="db-empty">Chưa có danh mục nào</div>
+      }
+      @for (c of summary.byCategory; track c.categoryId) {
+        <div class="db-cat__row">
+          <span class="db-cat__dot" [style.background]="c.color || '#90a4ae'"></span>
+          <span class="db-cat__name">{{ c.name }}</span>
+          <div class="db-cat__track">
+            <div class="db-cat__bar" [style.width.%]="catBarWidth(c)" [style.background]="c.color || '#90a4ae'"></div>
+          </div>
+          <span class="db-cat__val">{{ c.count }}</span>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="db-state">Không tải được thống kê.</div>
+  }
+</div>

@@ -1,0 +1,357 @@
+@if (loading) {
+  <div class="kb-state">Đang tải bảng…</div>
+} @else if (error) {
+  <div class="kb-state error">{{ error }}</div>
+} @else if (board) {
+  <div class="kb-toolbar">
+    <h2>{{ board.name }}</h2>
+    <div class="kb-toolbar__actions">
+      <div class="kb-addcol">
+        <input [(ngModel)]="newColumnName" placeholder="Tên cột mới…" (keyup.enter)="addColumn()" />
+        <button (click)="addColumn()">+ Cột</button>
+      </div>
+      <button class="kb-manage" (click)="showManager = true">Danh mục &amp; Nhãn</button>
+    </div>
+  </div>
+
+  <div class="kb-filters">
+    <input class="kb-filter-search" [(ngModel)]="filterText" placeholder="🔍 Tìm công việc…" />
+    <select [(ngModel)]="filterPriority">
+      <option value="">Mọi ưu tiên</option>
+      @for (p of priorities; track p) { <option [value]="p">{{ priorityLabel[p] }}</option> }
+    </select>
+    <select [(ngModel)]="filterCategoryId">
+      <option [ngValue]="null">Mọi danh mục</option>
+      @for (c of categories; track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+    </select>
+    <select [(ngModel)]="filterLabelId">
+      <option [ngValue]="null">Mọi nhãn</option>
+      @for (l of labels; track l.id) { <option [ngValue]="l.id">{{ l.name }}</option> }
+    </select>
+    <label class="kb-filter-chk"><input type="checkbox" [(ngModel)]="filterHideDone" /> Ẩn việc đã xong</label>
+    @if (isFiltering) {
+      <button class="kb-filter-clear" (click)="clearFilters()">Xoá lọc ✕</button>
+    }
+  </div>
+
+  <div class="kb-board" cdkDropListGroup>
+    @for (col of board.columns; track trackCol($index, col)) {
+      <div class="kb-col">
+        <div class="kb-col__head">
+          @if (editingColumnId === col.id) {
+            <input class="kb-col__rename" [(ngModel)]="editingColumnName"
+                   (keyup.enter)="saveRenameColumn(col)" (blur)="saveRenameColumn(col)" autofocus />
+          } @else {
+            <span class="kb-col__name" (dblclick)="startRenameColumn(col)" title="Nhấp đúp để đổi tên">
+              {{ col.name }}
+            </span>
+          }
+          <span class="kb-col__count">{{ visibleTasks(col).length }}</span>
+          <button class="kb-col__del" (click)="deleteColumn(col)" title="Xoá cột">×</button>
+        </div>
+
+        <div class="kb-list" cdkDropList [id]="'dl' + col.id" [cdkDropListData]="visibleTasks(col)"
+             [cdkDropListConnectedTo]="dropListIds" (cdkDropListDropped)="drop($event)">
+          @for (task of visibleTasks(col); track trackTask($index, task)) {
+            <div class="kb-card" [class.done]="task.completed" cdkDrag [cdkDragDisabled]="isFiltering" (click)="openTask(task)">
+              <span class="kb-card__pr" [class]="'pr-' + task.priority"></span>
+              @if (task.assigneeId) {
+                <span class="kb-assignee" [title]="'Giao cho: ' + assigneeName(task.assigneeId)">
+                  {{ assigneeInitial(task.assigneeId) }}
+                </span>
+              }
+              <div class="kb-card__body">
+                <div class="kb-card__title">{{ task.title }}</div>
+                @if (task.labels.length || task.categoryId || task.dueDate || task.remindAt || task.recurrenceFreq || task.subtaskTotal || task.attachmentCount || task.trackedSeconds) {
+                  <div class="kb-card__meta">
+                    @if (categoryOf(task.categoryId); as cat) {
+                      <span class="kb-chip cat" [style.background]="(cat.color || '#90a4ae') + '22'"
+                            [style.color]="cat.color || '#607d8b'">
+                        <i [style.background]="cat.color || '#90a4ae'"></i>{{ cat.name }}
+                      </span>
+                    }
+                    @for (lb of task.labels; track lb.id) {
+                      <span class="kb-chip" [style.background]="(lb.color || '#90a4ae') + '22'"
+                            [style.color]="lb.color || '#607d8b'">{{ lb.name }}</span>
+                    }
+                    @if (task.dueDate) {
+                      <span class="kb-chip due">🗓 {{ dueLabel(task.dueDate) }}</span>
+                    }
+                    @if (task.remindAt) {
+                      <span class="kb-chip remind">⏰ {{ dueLabel(task.remindAt) }}</span>
+                    }
+                    @if (task.recurrenceFreq) {
+                      <span class="kb-chip recur">🔁 {{ recurrenceLabel[task.recurrenceFreq] }}</span>
+                    }
+                    @if (task.subtaskTotal) {
+                      <span class="kb-chip sub" [class.alldone]="task.subtaskDone === task.subtaskTotal">
+                        ☑ {{ task.subtaskDone }}/{{ task.subtaskTotal }}
+                      </span>
+                    }
+                    @if (task.attachmentCount) {
+                      <span class="kb-chip att">📎 {{ task.attachmentCount }}</span>
+                    }
+                    @if (task.trackedSeconds) {
+                      <span class="kb-chip time">⏱ {{ fmtDur(task.trackedSeconds) }}</span>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="kb-add">
+          <input [(ngModel)]="newTaskTitle[col.id]" placeholder="+ Thêm công việc…"
+                 (keyup.enter)="addTask(col)" />
+        </div>
+      </div>
+    }
+  </div>
+}
+
+<!-- ============ Task detail modal ============ -->
+@if (editingTask && form) {
+  <div class="kb-overlay" (click)="closeTask()">
+    <div class="kb-modal" (click)="$event.stopPropagation()">
+      <div class="kb-modal__head">
+        <h3>Chi tiết công việc</h3>
+        <button class="kb-x" (click)="closeTask()">×</button>
+      </div>
+
+      <label class="kb-f">
+        <span>Tiêu đề</span>
+        <input [(ngModel)]="form.title" />
+      </label>
+
+      <div class="kb-f">
+        <span class="kb-desc-head">
+          Mô tả (Markdown)
+          <button type="button" class="kb-desc-toggle" (click)="descPreview = !descPreview">
+            {{ descPreview ? 'Soạn' : 'Xem trước' }}
+          </button>
+        </span>
+        @if (!descPreview) {
+          <textarea rows="3" [(ngModel)]="form.description"
+                    placeholder="Hỗ trợ Markdown: **đậm**, *nghiêng*, - danh sách, `code`…"></textarea>
+        } @else {
+          <div class="markdown kb-desc-preview" [innerHTML]="renderedDescription"></div>
+        }
+      </div>
+
+      <div class="kb-f-row">
+        <label class="kb-f">
+          <span>Ưu tiên</span>
+          <select [(ngModel)]="form.priority">
+            @for (p of priorities; track p) { <option [value]="p">{{ priorityLabel[p] }}</option> }
+          </select>
+        </label>
+        <label class="kb-f">
+          <span>Hạn</span>
+          <input type="datetime-local" [(ngModel)]="form.dueDate" />
+        </label>
+      </div>
+
+      <label class="kb-f">
+        <span>⏰ Nhắc nhở</span>
+        <input type="datetime-local" [(ngModel)]="form.remindAt" />
+      </label>
+
+      <div class="kb-f">
+        <span>🔁 Lặp lại</span>
+        <div class="kb-recur">
+          <select [(ngModel)]="form.recurrenceFreq">
+            <option value="">Không lặp</option>
+            @for (r of recurrenceFreqs; track r) { <option [value]="r">{{ recurrenceLabel[r] }}</option> }
+          </select>
+          @if (form.recurrenceFreq) {
+            <span class="kb-recur__every">mỗi</span>
+            <input class="kb-recur__interval" type="number" min="1" [(ngModel)]="form.recurrenceInterval" />
+          }
+        </div>
+        @if (form.recurrenceFreq) {
+          <label class="kb-recur__until">
+            <span>đến ngày (tuỳ chọn)</span>
+            <input type="datetime-local" [(ngModel)]="form.recurrenceUntil" />
+          </label>
+        }
+      </div>
+
+      <label class="kb-f">
+        <span>Danh mục</span>
+        <select [(ngModel)]="form.categoryId">
+          <option [ngValue]="null">— Không —</option>
+          @for (c of categories; track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+        </select>
+      </label>
+
+      <div class="kb-f">
+        <span>👤 Người thực hiện</span>
+        @if (isManager()) {
+          <select [ngModel]="editingTask.assigneeId" (ngModelChange)="changeAssignee($event)">
+            <option [ngValue]="null">— Chưa giao —</option>
+            @for (m of members; track m.userId) {
+              <option [ngValue]="m.userId">{{ m.fullName || m.email }}</option>
+            }
+          </select>
+        } @else {
+          <div class="kb-assignee-ro">
+            @if (editingTask.assigneeId) {
+              <span class="kb-assignee sm">{{ assigneeInitial(editingTask.assigneeId) }}</span>
+              {{ assigneeName(editingTask.assigneeId) }}
+            } @else {
+              <span class="kb-muted">Chưa giao</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="kb-f">
+        <span>Nhãn</span>
+        <div class="kb-labelpick">
+          @for (l of labels; track l.id) {
+            <button type="button" class="kb-labelopt" [class.on]="form.labelIds.includes(l.id)"
+                    [style.border-color]="l.color || '#cbd5e1'"
+                    [style.background]="form.labelIds.includes(l.id) ? ((l.color || '#90a4ae') + '22') : '#fff'"
+                    (click)="toggleFormLabel(l.id)">{{ l.name }}</button>
+          }
+          @if (!labels.length) { <span class="kb-muted">Chưa có nhãn nào</span> }
+        </div>
+      </div>
+
+      <div class="kb-f">
+        <span>Việc con {{ subtasks.length ? '(' + subtaskDone + '/' + subtasks.length + ')' : '' }}</span>
+        @if (subtasks.length) {
+          <div class="kb-progress"><div class="kb-progress__bar" [style.width.%]="subtaskProgress"></div></div>
+        }
+        <div class="kb-sublist">
+          @for (s of subtasks; track s.id) {
+            <div class="kb-subrow" [class.done]="s.completed">
+              <input type="checkbox" [checked]="s.completed" (change)="toggleSubtask(s)" />
+              <span class="kb-subrow__title">{{ s.title }}</span>
+              <button type="button" class="kb-del-sm" (click)="deleteSubtask(s)">×</button>
+            </div>
+          }
+          @if (!subtasks.length) { <span class="kb-muted">Chưa có việc con nào</span> }
+        </div>
+        <div class="kb-subadd">
+          <input [(ngModel)]="newSubtaskTitle" placeholder="+ Thêm việc con…" (keyup.enter)="addSubtask()" />
+        </div>
+      </div>
+
+      <div class="kb-f">
+        <span>Đính kèm {{ attachments.length ? '(' + attachments.length + ')' : '' }}</span>
+        <div class="kb-attlist">
+          @for (a of attachments; track a.id) {
+            <div class="kb-attrow">
+              <span class="kb-attrow__name" (click)="downloadAttachment(a)" title="Tải xuống">📎 {{ a.filename }}</span>
+              <span class="kb-attrow__size">{{ formatSize(a.size) }}</span>
+              <button type="button" class="kb-del-sm" (click)="deleteAttachment(a)">×</button>
+            </div>
+          }
+          @if (!attachments.length) { <span class="kb-muted">Chưa có tệp đính kèm</span> }
+        </div>
+        <label class="kb-upload">
+          {{ uploading ? 'Đang tải lên…' : '+ Chọn tệp để đính kèm (tối đa 10MB)' }}
+          <input type="file" hidden [disabled]="uploading" (change)="uploadFile($any($event.target))" />
+        </label>
+      </div>
+
+      <div class="kb-f">
+        <span>📝 Ghi chú {{ taskNotes.length ? '(' + taskNotes.length + ')' : '' }}</span>
+        <div class="kb-notelist">
+          @for (n of taskNotes; track n.id) {
+            <div class="kb-noterow">
+              <div class="kb-noterow__body">
+                <div class="kb-noterow__title">{{ n.title }}</div>
+                @if (n.content) { <div class="kb-noterow__content">{{ n.content }}</div> }
+              </div>
+              <button type="button" class="kb-del-sm" (click)="deleteTaskNote(n)">×</button>
+            </div>
+          }
+          @if (!taskNotes.length) { <span class="kb-muted">Chưa có ghi chú nào</span> }
+        </div>
+        <div class="kb-noteadd">
+          <input [(ngModel)]="newNoteTitle" placeholder="Tiêu đề ghi chú…" (keyup.enter)="addTaskNote()" />
+          <textarea rows="2" [(ngModel)]="newNoteContent"
+                    placeholder="Nội dung (Markdown, tuỳ chọn)…"></textarea>
+          <button type="button" class="kb-noteadd__btn" (click)="addTaskNote()">+ Thêm ghi chú</button>
+        </div>
+      </div>
+
+      <div class="kb-f">
+        <span>⏱ Thời gian đã làm</span>
+        <div class="kb-timer">
+          <div class="kb-timer__total">
+            @if (taskTimerActive) {
+              <span class="kb-timer__live">{{ fmtDur(taskTrackedSeconds + taskTimerElapsed) }}</span>
+              <span class="kb-timer__dot">● đang chạy</span>
+            } @else {
+              <span class="kb-timer__live">{{ fmtDur(taskTrackedSeconds) }}</span>
+            }
+          </div>
+          @if (!taskTimerActive) {
+            <button type="button" class="kb-timer__btn start" (click)="startTaskTimer()">▶ Bắt đầu</button>
+          } @else {
+            <button type="button" class="kb-timer__btn stop" (click)="stopTaskTimer()">⏹ Dừng</button>
+          }
+        </div>
+      </div>
+
+      <label class="kb-check">
+        <input type="checkbox" [(ngModel)]="form.completed" /> Đã hoàn thành
+      </label>
+
+      <div class="kb-modal__foot">
+        <button class="kb-del" (click)="deleteTask()">Xoá</button>
+        <div class="spacer"></div>
+        <button class="kb-cancel" (click)="closeTask()">Huỷ</button>
+        <button class="kb-save" (click)="saveTask()">Lưu</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ============ Category / Label manager ============ -->
+@if (showManager) {
+  <div class="kb-overlay" (click)="showManager = false">
+    <div class="kb-modal" (click)="$event.stopPropagation()">
+      <div class="kb-modal__head">
+        <h3>Danh mục &amp; Nhãn</h3>
+        <button class="kb-x" (click)="showManager = false">×</button>
+      </div>
+
+      <div class="kb-mgr">
+        <h4>Danh mục</h4>
+        @for (c of categories; track c.id) {
+          <div class="kb-mgr__row">
+            <span class="dot" [style.background]="c.color || '#90a4ae'"></span>
+            <span class="nm">{{ c.name }}</span>
+            <button class="kb-del-sm" (click)="deleteCategory(c)">×</button>
+          </div>
+        }
+        <div class="kb-mgr__add">
+          <input type="color" [(ngModel)]="newCategory.color" />
+          <input [(ngModel)]="newCategory.name" placeholder="Tên danh mục…" (keyup.enter)="addCategory()" />
+          <button (click)="addCategory()">Thêm</button>
+        </div>
+      </div>
+
+      <div class="kb-mgr">
+        <h4>Nhãn</h4>
+        @for (l of labels; track l.id) {
+          <div class="kb-mgr__row">
+            <span class="dot" [style.background]="l.color || '#90a4ae'"></span>
+            <span class="nm">{{ l.name }}</span>
+            <button class="kb-del-sm" (click)="deleteLabel(l)">×</button>
+          </div>
+        }
+        <div class="kb-mgr__add">
+          <input type="color" [(ngModel)]="newLabel.color" />
+          <input [(ngModel)]="newLabel.name" placeholder="Tên nhãn…" (keyup.enter)="addLabel()" />
+          <button (click)="addLabel()">Thêm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

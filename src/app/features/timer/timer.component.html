@@ -1,0 +1,84 @@
+<div class="tm-wrap">
+  <div class="tm-card">
+    <!-- mode toggle -->
+    <div class="tm-modes">
+      <button class="tm-mode" [class.on]="mode === 'POMODORO'" [disabled]="running"
+              (click)="setMode('POMODORO')">🍅 Pomodoro</button>
+      <button class="tm-mode" [class.on]="mode === 'STOPWATCH'" [disabled]="running"
+              (click)="setMode('STOPWATCH')">⏱️ Bấm giờ</button>
+    </div>
+
+    <!-- task selector -->
+    <div class="tm-task">
+      <label>Gắn công việc</label>
+      <select [(ngModel)]="selectedTaskId" [disabled]="running">
+        <option [ngValue]="null">— Không gắn việc —</option>
+        @for (t of tasks; track t.id) { <option [ngValue]="t.id">{{ t.title }}</option> }
+      </select>
+    </div>
+
+    <!-- pomodoro settings -->
+    @if (mode === 'POMODORO') {
+      <div class="tm-settings">
+        <label>Tập trung
+          <input type="number" min="1" max="180" [(ngModel)]="focusMin" [disabled]="running" /> phút
+        </label>
+        <label>Nghỉ
+          <input type="number" min="1" max="60" [(ngModel)]="breakMin" [disabled]="running" /> phút
+        </label>
+      </div>
+    }
+
+    <!-- dial -->
+    <div class="tm-dial" [class.break]="phase === 'break'">
+      <svg viewBox="0 0 300 300" width="300" height="300">
+        <circle cx="150" cy="150" [attr.r]="R" class="tm-track" />
+        @if (mode === 'POMODORO') {
+          <circle cx="150" cy="150" [attr.r]="R" class="tm-prog"
+                  [attr.stroke-dasharray]="C" [attr.stroke-dashoffset]="progressOffset"
+                  transform="rotate(-90 150 150)" />
+        }
+      </svg>
+      <div class="tm-dial__center">
+        <div class="tm-phase">{{ phaseLabel }}</div>
+        <div class="tm-time">{{ fmt(displaySeconds) }}</div>
+        <div class="tm-task-lbl">{{ selectedTaskTitle }}</div>
+      </div>
+    </div>
+
+    <!-- controls -->
+    <div class="tm-controls">
+      @if (!running && phase !== 'break') {
+        <button class="tm-btn primary" (click)="start()">Bắt đầu</button>
+      }
+      @if (running) {
+        <button class="tm-btn danger" (click)="stop()">Dừng &amp; lưu</button>
+      }
+      @if (phase === 'break') {
+        <button class="tm-btn" (click)="skipBreak()">Bỏ qua nghỉ</button>
+      }
+    </div>
+  </div>
+
+  <!-- history -->
+  <div class="tm-history">
+    <div class="tm-history__head">
+      <h3>Hôm nay</h3>
+      <span class="tm-total">Tổng: {{ fmtHm(todayTotal) }}</span>
+    </div>
+    @if (!history.length) {
+      <div class="tm-empty">Chưa có phiên làm việc nào hôm nay</div>
+    }
+    @for (e of history; track e.id) {
+      <div class="tm-row">
+        <span class="tm-row__src" [class.pomo]="e.source === 'POMODORO'">
+          {{ e.source === 'POMODORO' ? '🍅' : '⏱️' }}
+        </span>
+        <span class="tm-row__task">{{ taskTitle(e.taskId) }}</span>
+        <span class="tm-row__dur">{{ e.durationSeconds != null ? fmtHm(e.durationSeconds) : 'đang chạy…' }}</span>
+        <span class="tm-row__time">{{ timeOf(e.startedAt) }}</span>
+        <button class="tm-row__del" (click)="deleteEntry(e)" title="Xoá">×</button>
+      </div>
+    }
+  </div>
+</div>
