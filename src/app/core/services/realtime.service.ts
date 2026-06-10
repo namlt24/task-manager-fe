@@ -42,9 +42,8 @@ export class RealtimeService {
     }
     if (this.client) { return; }
 
-    const wsUrl = environment.apiUrl.replace(/^http/, 'ws').replace(/\/api$/, '') + '/api/ws';
     this.client = new Client({
-      brokerURL: wsUrl,
+      brokerURL: this.buildWsUrl(),
       connectHeaders: { Authorization: `Bearer ${token}` },
       reconnectDelay: 5000,
       onConnect: () => {
@@ -56,6 +55,21 @@ export class RealtimeService {
       onStompError: () => this.connected.set(false)
     });
     this.client.activate();
+  }
+
+  /**
+   * Absolute ws(s):// URL of the STOMP endpoint. In dev apiUrl is absolute
+   * (http://host:8080/api/v1) → swap scheme + drop /api/v1. In prod apiUrl is relative (/api/v1)
+   * → use the page origin (same host nginx serves, which proxies /api/ws to the backend).
+   */
+  private buildWsUrl(): string {
+    const api = environment.apiUrl;
+    if (api.startsWith('http')) {
+      return api.replace(/^http/, 'ws').replace(/\/api\/v1\/?$/, '') + '/api/ws';
+    }
+    const loc = window.location;
+    const proto = loc.protocol === 'https:' ? 'wss' : 'ws';
+    return `${proto}://${loc.host}/api/ws`;
   }
 
   private resubscribe(workspaceId: number): void {
