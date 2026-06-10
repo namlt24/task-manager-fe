@@ -1,0 +1,35 @@
+name: CI + Trigger deploy
+
+# Builds the frontend on a GitHub-hosted runner; if green, asks the backend repo to redeploy
+# (the Compose stack rebuilds the frontend from source, so no image registry is needed).
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build (frontend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  trigger-deploy:
+    name: Trigger production deploy
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
+    steps:
+      - name: Dispatch deploy in task-manager-be
+        run: |
+          curl -fsS -X POST \
+            -H "Authorization: Bearer ${{ secrets.DEPLOY_PAT }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/namlt24/task-manager-be/dispatches \
+            -d '{"event_type":"deploy"}'
